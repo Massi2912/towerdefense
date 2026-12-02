@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Tower Defense</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=5">
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand">♜ <span>Tower Defense</span></div>
+      <div class="stats">
+        <div class="stat" title="Leben"><span class="ico">♥</span><b id="livesVal">20</b></div>
+        <div class="stat" title="Gold"><span class="ico">$</span><b id="goldVal">0</b></div>
+        <div class="stat" title="Welle"><span class="ico">≈</span><b id="waveVal">0 / 25</b></div>
+        <div class="stat" title="Punkte"><span class="ico">★</span><b id="scoreVal">0</b></div>
+      </div>
+      <div class="top-actions">
+        <button id="speedBtn" class="icon-btn speed" title="Geschwindigkeit: normal">1×</button>
+        <button id="muteBtn" class="icon-btn mute" title="Ton ausschalten" aria-label="Ton ausschalten">♪</button>
+        <button id="zoomBtn" class="icon-btn zoom" title="Karte vergrößern" aria-label="Karte vergrößern">⌕</button>
+        <button id="pauseBtn" class="icon-btn" title="Pause">‖</button>
+        <button id="menuBtn" class="icon-btn" title="Neustart">↻</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <!-- Nur mobil sichtbar: Reiter für die Bedienfelder -->
+      <nav id="mobTabs" class="mob-tabs" aria-label="Bedienfelder">
+        <button class="mob-tab active" data-tab="build"><span class="mt-ico">♜</span><span>Türme</span></button>
+        <button class="mob-tab" data-tab="info"><span class="mt-ico mt-i">i</span><span>Info</span></button>
+        <button class="mob-tab" data-tab="wave"><span class="mt-ico">≈</span><span>Wellen</span></button>
+        <button class="mob-tab" data-tab="abil"><span class="mt-ico">✹</span><span>Skills</span></button>
+        <button id="mobWave" class="mob-wave" disabled>▶ Welle</button>
+      </nav>
+      <div class="col">
+      <div class="stage-wrap" id="stageWrap">
+      <div class="stage">
+        <canvas id="canvas" width="960" height="576"></canvas>
+
+        <!-- Startmenü -->
+        <div id="menu" class="screen">
+          <div class="menu-box main-menu">
+            <div class="emblem" aria-hidden="true">♜</div>
+            <h1>Tower Defense</h1>
+            <div class="divider"><span>◆</span></div>
+            <p class="subtitle">Halte 25 Wellen durch. Baue Türme, nutze Fähigkeiten, verteidige dein Tor.</p>
+
+            <div class="menu-section">
+              <h4><span>Karte wählen</span></h4>
+              <div id="mapList" class="map-list"></div>
+            </div>
+
+            <div class="menu-section">
+              <h4><span>Schwierigkeit</span></h4>
+              <div id="diffList" class="diff-list"></div>
+            </div>
+
+            <p id="bestInfo" class="best"></p>
+            <button id="playBtn" class="big-btn play">▶ Spiel starten</button>
+
+            <div class="keys">
+              <span>Rechtsklick = abbrechen</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ende-Bildschirm -->
+        <div id="endScreen" class="screen hidden">
+          <div class="menu-box small end-box">
+            <h1 id="endTitle"></h1>
+            <div class="divider"><span>◆</span></div>
+            <p id="endText" class="subtitle"></p>
+            <div class="end-buttons">
+              <button id="endContinueBtn" class="big-btn green">∞ Endlos weiterspielen</button>
+              <button id="endRetryBtn" class="big-btn">↻ Nochmal</button>
+              <button id="endMenuBtn" class="big-btn dark">☰ Menü</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Neustart bestätigen -->
+        <div id="confirmScreen" class="screen hidden">
+          <div class="menu-box small end-box">
+            <h1>Neustart?</h1>
+            <div class="divider"><span>◆</span></div>
+            <p class="subtitle">Das Spiel wird komplett zurückgesetzt. Dein Fortschritt geht verloren.</p>
+            <div class="end-buttons">
+              <button id="confirmYesBtn" class="big-btn">↻ Ja, neu starten</button>
+              <button id="confirmNoBtn" class="big-btn dark">Abbrechen</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      </div>
+      <section class="card dock">
+        <h3>Türme bauen</h3>
+        <div id="towerGrid" class="tower-grid"></div>
+      </section>
+      </div>
+
+      <aside>
+        <section class="card info-card">
+          <div id="infoPanel" class="info"></div>
+        </section>
+
+        <section class="card wave-card">
+          <h3>Wellen</h3>
+          <div id="wavePreview" class="preview"></div>
+          <button id="startWaveBtn" class="big-btn green">▶ Welle starten</button>
+          <label class="auto"><input type="checkbox" id="autoChk"><span class="switch"></span><span class="auto-txt">Wellen automatisch starten</span></label>
+        </section>
+
+        <section class="card abil-card">
+          <h3>Fähigkeiten</h3>
+          <div class="abilities">
+            <button id="abMeteor" class="ability" title="Meteor: Klicke danach auf die Karte">
+              <span class="cd"></span>
+              <span class="ab-ico">✹</span>
+              <span class="ab-name">Meteor</span>
+              <span class="ab-desc">Flächenschaden</span>
+              <span class="ab-state">Bereit</span>
+            </button>
+            <button id="abFreeze" class="ability" title="Zeitfrost: bremst alle Gegner">
+              <span class="cd"></span>
+              <span class="ab-ico">❅</span>
+              <span class="ab-name">Zeitfrost</span>
+              <span class="ab-desc">Gegner bremsen</span>
+              <span class="ab-state">Bereit</span>
+            </button>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </div>
+  <!-- Touch: Bestätigen / Abbrechen für Bauen und Meteor -->
+  <div id="touchBar" class="touch-bar" hidden>
+    <div class="tb-text"><b id="tbTitle"></b><small id="tbSub"></small></div>
+    <button id="tbOk" class="tb-ok" aria-label="Bestätigen">✓</button>
+    <button id="tbNo" class="tb-no" aria-label="Abbrechen">✕</button>
+  </div>
+  <script src="game.js?v=5"></script>
+</body>
+</html>
